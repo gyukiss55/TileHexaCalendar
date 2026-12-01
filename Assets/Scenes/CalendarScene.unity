@@ -284,13 +284,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 16, z: -100}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: 16, z: 100}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -712,8 +712,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a6297ba44d28264593f801c0f2a78d4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CalendarManager
-  sideSize: 10
-  gapeSize: 0.1
+  sideSize: 40
+  gapeSize: 1
+  textPrefab: {fileID: 4389201216513018972, guid: 4082c8d887b8596448811f81e52ff408, type: 3}
   faceColor: {r: 0, g: 0.5019608, b: 0.5019608, a: 1}
 --- !u!1001 &1577856046
 PrefabInstance:

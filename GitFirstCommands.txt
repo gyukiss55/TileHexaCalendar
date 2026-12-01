@@ -1,0 +1,21 @@
+# Initialize repository
+git init
+
+# Configure user (only needed once)
+git config --global user.name "gyukiss55"
+git config --global user.email "gs.gkiss@gmail.com"
+
+# Add all project files
+git add .
+
+# First commit
+git commit -m "Initial Unity project"
+
+# Set main branch
+git branch -M main
+
+# Connect GitHub repository
+git remote add origin https://github.com/gyukiss55/TileHexaCalendar.git
+
+# Push
+git push -u origin main
