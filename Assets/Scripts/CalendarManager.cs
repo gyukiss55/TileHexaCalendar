@@ -245,8 +245,8 @@ public class CalendarManager : MonoBehaviour
             int t = i * 3;
 
             triangles[t] = 0;
-            triangles[t + 2] = (i + 1) % 6 + 1;
             triangles[t + 1] = i + 1;
+            triangles[t + 2] = (i + 1) % 6 + 1;
         }
 
         mesh.vertices = vertices;
