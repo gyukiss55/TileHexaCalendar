@@ -119,6 +119,16 @@ public class CalendarManager : MonoBehaviour
         return mat;
     }
 
+    Vector3 GetPosition(int x, int y, float zOffset=0f)
+    {
+        float offsetX = (y % 2 == 0) ? 0f : Mathf.Sqrt(3f) * sideSize / 2f;
+        Vector3 position = new Vector3(
+            offsetX + Mathf.Sqrt(3f) * sideSize * x,
+            3f / 2f * sideSize * y,
+            zOffset);
+        return position;
+    }
+
     void CreateCalendar() // test
     {
         tileHexa = GetComponent<TileHexa>();
@@ -143,12 +153,13 @@ public class CalendarManager : MonoBehaviour
                     continue;
                 }
 
-                float offsetX = (y % 2 == 0) ? 0f : Mathf.Sqrt(3f) * sideSize / 2f;
+                //float offsetX = (y % 2 == 0) ? 0f : Mathf.Sqrt(3f) * sideSize / 2f;
 
-                Vector3 position = new Vector3(
-                    posOrigo.x + offsetX + Mathf.Sqrt(3f) * sideSize * x,
-                    posOrigo.y + 3f/ 2f * sideSize * y,
-                    0f );
+                //Vector3 position = new Vector3(
+                //    posOrigo.x + offsetX + Mathf.Sqrt(3f) * sideSize * x,
+                //    posOrigo.y + 3f/ 2f * sideSize * y,
+                //    0f );
+                Vector3 position = GetPosition(x, y);
 
                 hexagons[y * 9 + x] = CreateHexagon(
                                                 $"Hexagon_{x+1}_{y+1}",
@@ -260,7 +271,7 @@ public class CalendarManager : MonoBehaviour
 
         Vector3 positionLocal = new Vector3(0f, 0f, 0f);
 
-        gameObject.transform.position = positionLocal;
+        gameObject.transform.position = new Vector3(0f, 0f, 0.1f);
 
         Material mat = CreateMaterial(shapeColor);
         GameObject hexa0 = CreateHexagon($"ShapeHexagon_{indexShape + 1}_1", positionLocal, mat);
@@ -275,19 +286,19 @@ public class CalendarManager : MonoBehaviour
                     positionLocal += new Vector3(Mathf.Sqrt(3f) * sideSize, 0f,  0f);
                     break;
                 case 1:
-                    positionLocal += new Vector3(Mathf.Sqrt(3f) * sideSize / 2f, sideSize, 0f);
+                    positionLocal += new Vector3(Mathf.Sqrt(3f) / 2f * sideSize, 3f * sideSize / 2f, 0f);
                     break;
                 case 2:
-                    positionLocal += new Vector3(Mathf.Sqrt(3f) * sideSize / 2f, -sideSize, 0f);
+                    positionLocal += new Vector3(-Mathf.Sqrt(3f) / 2f * sideSize, 3f * sideSize / 2f, 0f);
                     break;
                 case 3:
-                    positionLocal += new Vector3(-Mathf.Sqrt(3f) * sideSize, 0f);
+                    positionLocal += new Vector3(-Mathf.Sqrt(3f) * sideSize, 0f, 0f);
                     break;
                 case 4:
-                    positionLocal += new Vector3(-Mathf.Sqrt(3f) * sideSize / 2f, -sideSize, 0f);
+                    positionLocal += new Vector3(-Mathf.Sqrt(3f) / 2f * sideSize, -3f * sideSize / 2f, 0f);
                     break;
                 case 5:
-                    positionLocal = new Vector3(-Mathf.Sqrt(3f) * sideSize / 2f, sideSize, 0f);
+                    positionLocal += new Vector3(Mathf.Sqrt(3f) / 2f * sideSize, -3f * sideSize / 2f, 0f);
                     break;
             }
             GameObject hexaN = CreateHexagon($"ShapeHexagon_{indexShape + 1}_{i + 1}", positionLocal, mat);
@@ -301,9 +312,22 @@ public class CalendarManager : MonoBehaviour
 
     void GenerateShapes()
     {
-        for(int i = 0; i < tileHexa.listOfShapes.Count; i++)
+        UnityEngine.Color[] shapeColor = new UnityEngine.Color[11];
+        shapeColor[0] = new UnityEngine.Color(1f, 0f, 0f, 1f); // Red
+        shapeColor[1] = new UnityEngine.Color(0f, 1f, 0f, 1f); // Green
+        shapeColor[2] = new UnityEngine.Color(0f, 0f, 1f, 1f); // Blue
+        shapeColor[3] = new UnityEngine.Color(1f, 1f, 0f, 1f); // Yellow
+        shapeColor[4] = new UnityEngine.Color(1f, 0f, 1f, 1f); // Magenta
+        shapeColor[5] = new UnityEngine.Color(0f, 1f, 1f, 1f); // Cyan
+        shapeColor[6] = new UnityEngine.Color(0.5f, 1f, 0.5f, 1f); // Gray
+        shapeColor[7] = new UnityEngine.Color(1f, 0.5f, 0f, 1f); // Orange
+        shapeColor[8] = new UnityEngine.Color(0.5f, 0f, 0.5f, 1f); // Purple
+        shapeColor[9] = new UnityEngine.Color(0.5f, 0.5f, 0f, 1f); // Olive
+        shapeColor[10] = new UnityEngine.Color(1f, 0.5f, 0.5f, 1f); // Dark Gray
+
+        for (int i = 0; i < tileHexa.listOfShapes.Count; i++)
         {
-            shapes[i] = GenerateShape(i, UnityEngine.Color.red);
+            shapes[i] = GenerateShape(i, shapeColor[i]);
         }
     }
 
@@ -322,28 +346,40 @@ public class CalendarManager : MonoBehaviour
         print("Done " + Time.time);
     }
 
+    void StartAnimate(int shapeIndex,int xPos, int yPos, int dir)
+    {
+        Vector3 position = GetPosition(xPos, yPos, 0.1f);
+        float angle = 60f * dir;
+        StartCoroutine(AnimateShape(shapes[shapeIndex], position, angle, 2f));
+
+    }
+
     void Update()
     {
         float currentTime = Time.realtimeSinceStartup;
+        float nextTime = 0;
         if (elapsedTime == 0f)
         {
             elapsedTime = currentTime;
             // Call your function here
-            //GenerateShapes();
+            GenerateShapes();
         }
 
-        if (shapes[0] == null)
-            shapes[0] = GenerateShape(0, UnityEngine.Color.red);
 
         // Example: Animate the first shape to a new position and rotation
         if (shapes[0] != null && currentPhase == 0)
         {
-            //StartCoroutine(AnimateShape(shapes[0], new Vector3(2f, 0f, 0f), 90f, 2f));
-        }
-        if(currentTime - elapsedTime > 2f && currentPhase == 1)
-        {
-            currentPhase++;
-            //StartCoroutine(AnimateShape(shapes[0], new Vector3(-2f, 0f, 0f), 180f, 2f));
+            StartAnimate(0, 8, 4, 2);
+            StartAnimate(1, 4, 0, 1);
+            StartAnimate(2, 7, 4, 2);
+            StartAnimate(3, 0, 5, 1);
+            StartAnimate(4, 1, 5, 1);
+            StartAnimate(5, 4, 3, 1);
+            StartAnimate(6, 1, 3, 2);
+            StartAnimate(7, 2, 6, 1);
+            StartAnimate(8, 5, 3, 2);
+            StartAnimate(9, 3, 2, 2);
+            StartAnimate(10, 5, 0, 1);
         }
     }
 
@@ -357,7 +393,7 @@ public class CalendarManager : MonoBehaviour
     private System.Collections.IEnumerator AnimateShape(
         GameObject shape1,
         Vector3 targetLocalPosition,
-        float targetAngleY,
+        float targetAngleZ,
         float duration)
     {
         if (shape1 == null || duration <= 0f)
@@ -371,7 +407,7 @@ public class CalendarManager : MonoBehaviour
 
         // Target rotation around local Y axis
         Quaternion targetRotation =
-            Quaternion.Euler(0f, targetAngleY, 0f);
+            Quaternion.Euler(0f, 0f, targetAngleZ);
 
         float elapsed = 0f;
 
@@ -402,6 +438,9 @@ public class CalendarManager : MonoBehaviour
         // Ensure exact final values
         tr.localPosition = targetLocalPosition;
         tr.localRotation = targetRotation;
-        currentPhase++;
+        if(currentPhase % 2 == 0)
+        {
+            currentPhase++;
+        }
     }
 }
