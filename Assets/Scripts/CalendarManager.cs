@@ -48,8 +48,8 @@ public class CalendarManager : MonoBehaviour
         textObject.name = "Text_" + textIn;
 
         // Local position and rotation
-        textObject.transform.localPosition = new Vector3(0f, 0.001f, 0f);
-        textObject.transform.localRotation = Quaternion.identity;
+        textObject.transform.localPosition = new Vector3(0f, 0f, 0f);
+        textObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); ;
 
         // Set TextMeshPro properties
         TMP_Text tmp = textObject.GetComponent<TMP_Text>();
@@ -344,6 +344,7 @@ public class CalendarManager : MonoBehaviour
         // the same as yield return WaitAndPrint(2.0f);
         //yield return StartCoroutine(routine: WaitAndPrint(2.0f));
         print("Done " + Time.time);
+        GenerateShapes();
     }
 
     void StartAnimate(int shapeIndex,int xPos, int yPos, int dir)
@@ -357,38 +358,74 @@ public class CalendarManager : MonoBehaviour
     void Update()
     {
         float currentTime = Time.realtimeSinceStartup;
-        float nextTime = 0;
         if (elapsedTime == 0f)
         {
             elapsedTime = currentTime;
             // Call your function here
-            GenerateShapes();
         }
 
-
-        // Example: Animate the first shape to a new position and rotation
-        if (shapes[0] != null && currentPhase == 0)
+/*        
+ *       if (currentTime - elapsedTime >= 2f)
         {
-            StartAnimate(0, 8, 4, 2);
-            StartAnimate(1, 4, 0, 1);
-            StartAnimate(2, 7, 4, 2);
-            StartAnimate(3, 0, 5, 1);
-            StartAnimate(4, 1, 5, 1);
-            StartAnimate(5, 4, 3, 1);
-            StartAnimate(6, 1, 3, 2);
-            StartAnimate(7, 2, 6, 1);
-            StartAnimate(8, 5, 3, 2);
-            StartAnimate(9, 3, 2, 2);
-            StartAnimate(10, 5, 0, 1);
+            elapsedTime = currentTime;
+            // Call your function here
+            if (shapes[0] != null && currentPhase == 0)
+            {
+                StartAnimate(0, 8, 4, 2);
+                StartAnimate(1, 4, 0, 1);
+                StartAnimate(2, 7, 4, 2);
+                StartAnimate(3, 0, 5, 1);
+                StartAnimate(4, 1, 5, 1);
+                StartAnimate(5, 4, 3, 1);
+                StartAnimate(6, 1, 3, 2);
+                StartAnimate(7, 2, 6, 1);
+                StartAnimate(8, 5, 3, 2);
+                StartAnimate(9, 3, 2, 2);
+                StartAnimate(10, 5, 0, 1);
+            }
+      
+        // Example: Animate the first shape to a new position and rotation
+*/
+    }
+
+    System.Collections.IEnumerator TriggerSolvedObjectIE(SolvedObject solvedObject)
+    {
+        while( currentPhase % 2 != 0)
+        {
+            yield return new WaitForSeconds(0.1f);
+        }
+        foreach (SolvedItem item in solvedObject.solvedItemList)
+        {
+            Debug.Log($"TriggerSolvedObjectIE{item}");
+
+            currentPhase = 0;
+            foreach (ShapePosition shape in item.shapePositionList)
+            {
+                StartAnimate(shape.index - 1, shape.position.first, shape.position.second, shape.orientation);
+            }
+            while (currentPhase % 2 != 0)
+            {
+                yield return new WaitForSeconds(0.1f);
+            }
+            Debug.Log($"TriggerSolvedObjectIE t:{Time.time}/ cp:{currentPhase}");
+            yield return new WaitForSeconds(3f);
+            Debug.Log($"TriggerSolvedObjectIE t:{Time.time}/ cp:{currentPhase}");
+        }
+
+    }
+
+    public void TriggerCalendar(SolvedObject solvedObject)
+    {
+        // Call your function here
+        //GenerateShapes();
+        if (solvedObject != null)
+        {
+            Debug.Log($"TriggerCalendar called with month: {solvedObject.solvedHeader.month}, dayMonth: {solvedObject.solvedHeader.dayMonth}, dayWeek: {solvedObject.solvedHeader.dayWeek}, items: {solvedObject.solvedItemList.Count}");
+            StartCoroutine(TriggerSolvedObjectIE(solvedObject));
         }
     }
 
 
-    private System.Collections.IEnumerator WaitAndPrint(float waitTime)
-    {
-        yield return new WaitForSeconds(waitTime);
-        print("WaitAndPrint " + Time.time);
-    }
 
     private System.Collections.IEnumerator AnimateShape(
         GameObject shape1,
@@ -410,6 +447,8 @@ public class CalendarManager : MonoBehaviour
             Quaternion.Euler(0f, 0f, targetAngleZ);
 
         float elapsed = 0f;
+
+        currentPhase += 1;
 
         while (elapsed < duration)
         {
@@ -438,7 +477,7 @@ public class CalendarManager : MonoBehaviour
         // Ensure exact final values
         tr.localPosition = targetLocalPosition;
         tr.localRotation = targetRotation;
-        if(currentPhase % 2 == 0)
+        if(currentPhase % 2 == 1)
         {
             currentPhase++;
         }
